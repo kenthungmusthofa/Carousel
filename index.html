@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08161f" />
+  <title>KacaCarousel — Studio Template Carousel Foto · Haikal Fadhili</title>
+  <meta
+    name="description"
+    content="Studio pembuat carousel foto editorial dengan 8 template (4 foto, 5 foto, 6 foto) dalam ekosistem Liquid Glass Haikal Fadhili. Masukkan foto, geser posisi, edit teks, dan ekspor PNG."
+  />
+
+  <!-- Inisialisasi tema, atmosfer, dan karakter kaca persis seperti Portofolio agar bebas kedip -->
+  <script>
+    (function () {
+      const root = document.documentElement;
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("hf-tampilan") || "{}") || {};
+      } catch (_) {}
+      const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const tema = saved.tema === "terang" || saved.tema === "gelap" ? saved.tema : (sysDark ? "gelap" : "terang");
+      const latar = ["lautan", "hutan", "senja", "malam"].includes(saved.latar) ? saved.latar : "lautan";
+      const ua = navigator.userAgent || "";
+      const isChromium = (Boolean(window.chrome) || /Chrome\/|Chromium\/|CriOS\/|Edg\//.test(ua)) && !/Firefox\/|FxiOS\//.test(ua);
+      const canRefract = typeof CSS !== "undefined" && CSS.supports && CSS.supports("backdrop-filter", "url(#refraksi)") && isChromium;
+      const lowPower = (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4) ||
+                       (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
+      if (lowPower) root.dataset.ringan = "ya";
+      const pilihanKaca = ["otomatis", "clear", "frosted", "blur"].includes(saved.kaca) ? saved.kaca : "otomatis";
+      const kacaAktif = pilihanKaca === "otomatis" ? (lowPower ? "blur" : (canRefract ? "clear" : "blur")) : pilihanKaca;
+      root.dataset.tema = tema;
+      root.dataset.latar = latar;
+      root.dataset.kaca = kacaAktif;
+      root.dataset.refraksi = canRefract && !(lowPower && pilihanKaca === "otomatis") ? "ya" : "tidak";
+      if (saved.gerak === "jeda") root.dataset.gerak = "jeda";
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a class="skip" href="#utama">Langsung ke studio carousel</a>
+
+  <!-- Filter SVG Refraksi Optik Liquid Glass & Simbol Ikon (Selaras 100% dengan Portofolio) -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <filter id="refraksi" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="11" result="riak" />
+        <feGaussianBlur in="riak" stdDeviation="3" result="riak-halus" />
+        <feFlood flood-color="#808080" x="9%" y="14%" width="82%" height="72%" result="tengah" />
+        <feGaussianBlur in="tengah" stdDeviation="9" x="0" y="0" width="100%" height="100%" result="tengah-lembut" />
+        <feComposite in="tengah-lembut" in2="riak-halus" operator="over" result="peta" />
+        <feDisplacementMap in="SourceGraphic" in2="peta" scale="46" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <symbol id="gelombang" viewBox="0 0 360 220">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M-20 180 C 60 120, 130 210, 210 130 S 310 40, 390 85" />
+          <path d="M-20 192 C 66 132, 136 218, 216 140 S 314 52, 390 98" opacity=".82" />
+          <path d="M-20 204 C 72 144, 142 226, 222 150 S 318 64, 390 111" opacity=".64" />
+          <path d="M-20 216 C 78 156, 148 234, 228 160 S 322 76, 390 124" opacity=".46" />
+          <path d="M-20 168 C 54 108, 124 202, 204 120 S 306 28, 390 72" opacity=".7" />
+          <path d="M-20 156 C 48 96, 118 194, 198 110 S 302 16, 390 59" opacity=".48" />
+        </g>
+      </symbol>
+
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" />
+        </g>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z" />
+      </symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.9 4.9L18.8 9.8l-4.9 1.9L12 16.6l-1.9-4.9-4.9-1.9 4.9-1.9L12 3Zm6.5 12 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1ZM5.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15.5V4.5m0 0-4.2 4.2M12 4.5l4.2 4.2" />
+          <path d="M4.5 15.5v2.3A2.2 2.2 0 0 0 6.7 20h10.6a2.2 2.2 0 0 0 2.2-2.2v-2.3" />
+        </g>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4.5v11m0 0-4.2-4.2M12 15.5l4.2-4.2" />
+          <path d="M4.5 16.5v1.3A2.2 2.2 0 0 0 6.7 20h10.6a2.2 2.2 0 0 0 2.2-2.2v-1.3" />
+        </g>
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" />
+      </symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18" stroke-dasharray="2.5 3" />
+          <path d="m4 7 5 5-5 5V7Zm16 0-5 5 5 5V7Z" />
+        </g>
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.6" />
+          <circle cx="8.8" cy="9.5" r="1.6" />
+          <path d="m4.5 17 5.2-5.2a1.4 1.4 0 0 1 2 0l3.3 3.3 2.1-2.1a1.4 1.4 0 0 1 2 0l1.4 1.4" />
+        </g>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M9.5 7V4.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3V7M6.5 7l.8 11.7a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7" />
+        </g>
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4" width="7" height="16" rx="1.8" />
+          <rect x="13.5" y="4" width="7" height="7" rx="1.8" />
+          <rect x="13.5" y="13" width="7" height="7" rx="1.8" />
+        </g>
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+          <circle cx="9" cy="6" r="2.1" fill="var(--bg)" />
+          <circle cx="15" cy="12" r="2.1" fill="var(--bg)" />
+          <circle cx="10" cy="18" r="2.1" fill="var(--bg)" />
+        </g>
+      </symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m4 20 11-11m2.5-2.5 1.5-1.5a1.6 1.6 0 0 0-2.3-2.3L15.2 4.2a1.6 1.6 0 0 0 2.3 2.3ZM13 5l6 6" />
+          <path d="M7 4v3M5.5 5.5h3M19 14v3M17.5 15.5h3" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Latar Atmosfer Hidup: Mesh Gradien + Blob Cahaya + Bentuk Geometris Berlapis Stabil di GPU -->
+  <div class="atmosfer" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+    <span class="blob b5"></span>
+    <span class="blob b6"></span>
+
+    <div class="parallax-layer" data-depth="0.045">
+      <span class="bentuk s1"></span>
+      <span class="bentuk s2"></span>
+      <span class="bentuk s4"></span>
+    </div>
+    <div class="parallax-layer" data-depth="-0.032">
+      <span class="bentuk s3"></span>
+      <span class="bentuk s5"></span>
+      <span class="bentuk s6"></span>
+      <span class="bentuk s7"></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- ================= FLOATING CAPSULE NAVBAR ================= -->
+    <div class="top-shell">
+      <header class="top glass">
+        <a class="brand" href="../portofolio/index.html#karya" aria-label="KacaCarousel — Bagian dari Portofolio Haikal Fadhili">
+          <img src="./assets/favicon.svg" width="36" height="36" alt="" />
+          <span class="brand-text">KacaCarousel<span class="brand-dot">.</span></span>
+        </a>
+
+        <div class="top-center-pills">
+          <span class="top-meta-chip">8 Template</span>
+          <span class="top-meta-chip">4 &middot; 5 &middot; 6 Foto</span>
+        </div>
+
+        <div class="top-actions">
+          <a class="cmd-pill" href="../portofolio/index.html#karya" title="Kembali ke Portofolio Haikal Fadhili">
+            <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+            <span>Portofolio</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn studio-btn"
+            id="studioToggleBtn"
+            aria-label="Kustomisasi Gaya Kaca &amp; Atmosfer"
+            aria-expanded="false"
+            aria-controls="studioPopover"
+            title="Kustomisasi Liquid Glass &amp; Atmosfer"
+          >
+            <svg class="ikon" aria-hidden="true"><use href="#i-sparkles" /></svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn theme"
+            id="themeQuickBtn"
+            aria-label="Ganti tema terang atau gelap"
+            title="Ganti tema terang / gelap"
+          >
+            <svg class="ikon ikon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="ikon ikon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Popover Studio Liquid Glass Live (Sinkron dengan Portofolio melalui localStorage "hf-tampilan") -->
+      <section
+        class="studio-popover glass"
+        id="studioPopover"
+        aria-label="Studio Tampilan Liquid Glass"
+        hidden
+      >
+        <div class="studio-head">
+          <div>
+            <strong>Studio Liquid Glass</strong>
+            <small id="info-kaca">Aktif: mendeteksi kemampuan kaca...</small>
+          </div>
+          <button type="button" class="icon-btn studio-close" id="studioCloseBtn" aria-label="Tutup panel tampilan">
+            <svg class="ikon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Mode cahaya</span>
+          <div class="segmen studio-segmen" style="--jumlah: 3" role="radiogroup" aria-label="Mode cahaya">
+            <span class="segmen-indikator" aria-hidden="true"></span>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="otomatis" />
+              <span>Otomatis</span>
+            </label>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="terang" />
+              <span>Terang</span>
+            </label>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="gelap" />
+              <span>Gelap</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Karakter kaca</span>
+          <div class="studio-tiles" role="radiogroup" aria-label="Karakter kaca">
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="otomatis" checked />
+              <span class="tile-box">
+                <strong>Otomatis</strong>
+                <small>Clear bila didukung</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="clear" />
+              <span class="tile-box">
+                <strong>Clear</strong>
+                <small>Refraksi tepi optik</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="frosted" />
+              <span class="tile-box">
+                <strong>Frosted</strong>
+                <small>Buram berbutir halus</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="blur" />
+              <span class="tile-box">
+                <strong>Blur</strong>
+                <small>Lembut bernuansa hangat</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Atmosfer latar</span>
+          <div class="atmo-pills" role="radiogroup" aria-label="Atmosfer latar">
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="lautan" checked />
+              <span><i class="swatch sw-lautan"></i>Lautan</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="hutan" />
+              <span><i class="swatch sw-hutan"></i>Hutan</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="senja" />
+              <span><i class="swatch sw-senja"></i>Senja</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="malam" />
+              <span><i class="swatch sw-malam"></i>Malam</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <main id="utama" class="main-content" tabindex="-1">
+      <!-- ================= HEADER RINGKAS & GALERI 8 TEMPLATE ================= -->
+      <section class="intro-panel glass">
+        <svg class="intro-waves" aria-hidden="true"><use href="#gelombang" /></svg>
+
+        <div class="intro-top">
+          <div class="intro-copy">
+            <div class="glass-chip">
+              <span class="status-pulse" aria-hidden="true"></span>
+              <span>100% Lokal di Browser &middot; 8 Template Siap Pakai (3&times;4 Foto &bull; 2&times;5 Foto &bull; 3&times;6 Foto)</span>
+            </div>
+            <p class="editorial-kicker">STUDIO EDITORIAL &middot; EKOSISTEM LIQUID GLASS</p>
+            <h1 class="page-title">Template <span class="title-accent">Carousel Foto.</span></h1>
+            <p class="page-lead">
+              Pilih satu dari <strong>8 tata letak carousel</strong>, masukkan foto Anda sekaligus atau per bingkai, geser fokus foto langsung di kanvas, sesuaikan warna &amp; tipografi, lalu unduh slide resolusi tinggi siap unggah.
+            </p>
+          </div>
+
+          <div class="intro-quick-actions">
+            <input
+              type="file"
+              id="multiUploadInput"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              multiple
+              hidden
+            />
+            <input
+              type="file"
+              id="singleSlotInput"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              hidden
+            />
+
+            <button type="button" class="btn primary" id="uploadBatchBtn">
+              <svg class="ikon" aria-hidden="true"><use href="#i-upload" /></svg>
+              <span id="uploadBatchLabel">Masukkan Foto (0/4)</span>
+            </button>
+            <button type="button" class="btn" id="fillDemoBtn" title="Isi otomatis dengan visual contoh beresolusi tinggi untuk mencoba fitur edit">
+              <svg class="ikon" aria-hidden="true"><use href="#i-wand" /></svg>
+              <span>Isi Contoh Foto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Baris Filter Jumlah Foto (Semua 8 | 4 Foto (3) | 5 Foto (2) | 6 Foto (3)) -->
+        <div class="template-toolbar">
+          <div
+            class="segmen template-filter"
+            id="templateFilter"
+            role="tablist"
+            aria-label="Saring template berdasarkan jumlah foto"
+            style="--jumlah: 4; --indeks: 0"
+          >
+            <span class="segmen-indikator" aria-hidden="true"></span>
+            <button type="button" class="seg-btn active" data-count="all" role="tab" aria-selected="true">
+              Semua <span class="count-pill">8</span>
+            </button>
+            <button type="button" class="seg-btn" data-count="4" role="tab" aria-selected="false">
+              4 Foto <span class="count-pill">3</span>
+            </button>
+            <button type="button" class="seg-btn" data-count="5" role="tab" aria-selected="false">
+              5 Foto <span class="count-pill">2</span>
+            </button>
+            <button type="button" class="seg-btn" data-count="6" role="tab" aria-selected="false">
+              6 Foto <span class="count-pill">3</span>
+            </button>
+          </div>
+
+          <p class="template-active-meta" id="activeTemplateMeta">
+            Aktif: <strong> Editorial Panorama (4 Foto)</strong>
+          </p>
+        </div>
+
+        <!-- Grid 8 Kartu Pilihan Template Carousel dengan Miniatur Skema Slide -->
+        <div class="template-grid" id="templateGrid" role="listbox" aria-label="Daftar 8 template carousel">
+          <!-- Dirender dinamis oleh script.js -->
+        </div>
+      </section>
+
+      <!-- ================= WORKSPACE UTAMA: PREVIEW CAROUSEL + INSPEKTOR EDIT ================= -->
+      <section class="studio-grid" aria-label="Ruang kerja pengeditan carousel">
+        <!-- KOLOM KIRI: PANGGUNG CAROUSEL INTERAKTIF & STRIP FOTO -->
+        <div class="stage-panel glass">
+          <div class="stage-bar">
+            <div class="stage-bar-left">
+              <div
+                class="segmen view-mode-seg"
+                id="viewModeSeg"
+                style="--jumlah: 2; --indeks: 0"
+                role="tablist"
+                aria-label="Mode tampilan kanvas"
+              >
+                <span class="segmen-indikator" aria-hidden="true"></span>
+                <button type="button" class="seg-btn active" data-view="single" role="tab" aria-selected="true">
+                  Geser Slide
+                </button>
+                <button type="button" class="seg-btn" data-view="strip" role="tab" aria-selected="false">
+                  Utuh Menyambung
+                </button>
+              </div>
+
+              <div
+                class="segmen ratio-seg"
+                id="ratioSeg"
+                style="--jumlah: 2; --indeks: 0"
+                role="radiogroup"
+                aria-label="Ukuran feed Instagram"
+              >
+                <span class="segmen-indikator" aria-hidden="true"></span>
+                <button type="button" class="seg-btn active" data-ratio="4:5" title="Feed Potret Instagram: 1080 × 1350 piksel (Rasio 4:5)">
+                  IG Potret 4:5 <small class="ratio-px">1080&times;1350</small>
+                </button>
+                <button type="button" class="seg-btn" data-ratio="1:1" title="Feed Persegi Instagram: 1080 × 1080 piksel (Rasio 1:1)">
+                  IG Persegi 1:1 <small class="ratio-px">1080&times;1080</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-bar-right">
+              <span class="ig-size-badge" id="igSizeBadge">IG Feed Potret &middot; 1080 &times; 1350 px</span>
+              <span class="slide-counter" id="slideCounterBadge">Slide 1 / 4</span>
+            </div>
+          </div>
+
+          <!-- Panggung Pratinjau Carousel -->
+          <div class="carousel-viewport-wrap" id="viewportWrap">
+            <button
+              type="button"
+              class="icon-btn nav-arrow prev"
+              id="prevSlideBtn"
+              aria-label="Slide sebelumnya"
+              title="Slide sebelumnya (Panah Kiri)"
+            >
+              <svg class="ikon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+            </button>
+
+            <div class="carousel-frame" id="carouselFrame">
+              <div class="carousel-track" id="carouselTrack">
+                <!-- Canvas tiap slide dirender di sini -->
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="icon-btn nav-arrow next"
+              id="nextSlideBtn"
+              aria-label="Slide berikutnya"
+              title="Slide berikutnya (Panah Kanan)"
+            >
+              <svg class="ikon" aria-hidden="true"><use href="#i-chevron-right" /></svg>
+            </button>
+          </div>
+
+          <!-- Indikator Titik Slide & Petunjuk Interaksi Langsung -->
+          <div class="stage-underbar">
+            <div class="slide-dots" id="slideDots" role="tablist" aria-label="Pilih slide aktif"></div>
+            <p class="stage-hint" id="stageHint">
+              Klik bingkai kosong untuk isi foto &middot; Seret foto di kanvas untuk geser posisi &middot; Scroll untuk zoom.
+            </p>
+          </div>
+
+          <!-- Baki Slot Foto (4 / 5 / 6 Slot sesuai template aktif, bisa tukar urutan & ganti cepat) -->
+          <div class="photo-tray-wrap">
+            <div class="tray-head">
+              <div>
+                <strong id="trayTitle">Slot Foto Template (0 / 4 Terisi)</strong>
+                <small>Klik slot untuk mengedit foto tersebut, atau seret gambar dari komputer langsung ke slot.</small>
+              </div>
+              <button type="button" class="btn btn-compact" id="clearPhotosBtn">
+                <svg class="ikon" aria-hidden="true"><use href="#i-trash" /></svg>
+                <span>Kosongkan</span>
+              </button>
+            </div>
+
+            <div class="photo-slots-row" id="photoSlotsRow">
+              <!-- Kartu slot foto 1..N dirender dinamis -->
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL INSPEKTOR PENGEDITAN (FOTO, TEKS, TEMA KANVAS, UNDUH) -->
+        <aside class="inspector-panel glass" aria-label="Panel pengeditan foto dan teks carousel">
+          <div
+            class="segmen inspector-tabs"
+            id="inspectorTabs"
+            style="--jumlah: 3; --indeks: 0"
+            role="tablist"
+            aria-label="Kategori pengaturan editor"
+          >
+            <span class="segmen-indikator" aria-hidden="true"></span>
+            <button type="button" class="seg-btn active" data-pane="foto" role="tab" aria-selected="true">
+              Edit Foto
+            </button>
+            <button type="button" class="seg-btn" data-pane="teks" role="tab" aria-selected="false">
+              Teks &amp; Slide
+            </button>
+            <button type="button" class="seg-btn" data-pane="gaya" role="tab" aria-selected="false">
+              Gaya Kanvas
+            </button>
+          </div>
+
+          <!-- TAB 1: EDIT FOTO TERPILIH -->
+          <div class="inspector-pane" id="paneFoto" role="tabpanel">
+            <div class="slot-selector-bar">
+              <span class="field-label">Foto yang diedit</span>
+              <div class="slot-pills" id="inspectorSlotPills"></div>
+            </div>
+
+            <div class="photo-action-row">
+              <button type="button" class="btn btn-compact primary" id="replaceSlotPhotoBtn">
+                <svg class="ikon" aria-hidden="true"><use href="#i-image" /></svg>
+                <span id="replaceSlotLabel">Pilih Foto #1</span>
+              </button>
+              <button type="button" class="btn btn-compact" id="rotatePhotoBtn" title="Putar 90 derajat">
+                <svg class="ikon" aria-hidden="true"><use href="#i-rotate" /></svg>
+                <span>Putar 90&deg;</span>
+              </button>
+              <button type="button" class="btn btn-compact" id="flipPhotoBtn" title="Cerminkan horizontal">
+                <svg class="ikon" aria-hidden="true"><use href="#i-flip" /></svg>
+                <span>Cermin</span>
+              </button>
+            </div>
+
+            <div class="control-block">
+              <div class="slider-head">
+                <label for="zoomRange">Perbesaran (Zoom)</label>
+                <output id="zoomVal" for="zoomRange">1.00&times;</output>
+              </div>
+              <input type="range" id="zoomRange" min="1" max="2.6" step="0.02" value="1" />
+
+              <div class="slider-head">
+                <label for="panXRange">Geser Horizontal (X)</label>
+                <output id="panXVal" for="panXRange">0%</output>
+              </div>
+              <input type="range" id="panXRange" min="-100" max="100" step="1" value="0" />
+
+              <div class="slider-head">
+                <label for="panYRange">Geser Vertikal (Y)</label>
+                <output id="panYVal" for="panYRange">0%</output>
+              </div>
+              <input type="range" id="panYRange" min="-100" max="100" step="1" value="0" />
+            </div>
+
+            <div class="control-block">
+              <span class="field-label">Preset Warna Foto</span>
+              <div class="preset-chips" id="filterPresetChips">
+                <button type="button" class="chip-btn active" data-preset="normal">Asli</button>
+                <button type="button" class="chip-btn" data-preset="hangat">Hangat</button>
+                <button type="button" class="chip-btn" data-preset="film">Film Analog</button>
+                <button type="button" class="chip-btn" data-preset="sejuk">Sejuk</button>
+                <button type="button" class="chip-btn" data-preset="bw">Monokrom</button>
+              </div>
+
+              <div class="slider-head">
+                <label for="brightRange">Kecerahan</label>
+                <output id="brightVal" for="brightRange">100%</output>
+              </div>
+              <input type="range" id="brightRange" min="60" max="145" step="1" value="100" />
+
+              <div class="slider-head">
+                <label for="contrastRange">Kontras</label>
+                <output id="contrastVal" for="contrastRange">100%</output>
+              </div>
+              <input type="range" id="contrastRange" min="65" max="145" step="1" value="100" />
+
+              <div class="slider-head">
+                <label for="satRange">Saturasi</label>
+                <output id="satVal" for="satRange">100%</output>
+              </div>
+              <input type="range" id="satRange" min="0" max="165" step="1" value="100" />
+            </div>
+
+            <div class="pane-foot-row">
+              <button type="button" class="btn btn-compact" id="swapNextPhotoBtn">Tukar dgn Foto Berikutnya &rarr;</button>
+              <button type="button" class="btn btn-compact" id="resetPhotoEditBtn">Reset Foto Ini</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: EDIT TEKS & KETERANGAN CAROUSEL -->
+          <div class="inspector-pane" id="paneTeks" role="tabpanel" hidden>
+            <div class="control-block">
+              <label class="field-group">
+                <span>Label Atas (Kicker)</span>
+                <input type="text" id="kickerInput" maxlength="44" placeholder="Contoh: JURNAL VISUAL · 2026" />
+              </label>
+
+              <label class="field-group">
+                <span>Judul Utama Carousel (Slide Pembuka)</span>
+                <textarea id="titleInput" rows="2" maxlength="80" placeholder="Contoh: Cerita dalam Bingkai Cahaya"></textarea>
+              </label>
+
+              <label class="field-group">
+                <span>Subjudul / Pengantar Singkat</span>
+                <textarea id="subtitleInput" rows="2" maxlength="130" placeholder="Geser untuk menikmati rangkaian momen pilihan..."></textarea>
+              </label>
+
+              <div class="two-col-fields">
+                <label class="field-group">
+                  <span>Nama / Handle Kreator</span>
+                  <input type="text" id="authorInput" maxlength="32" placeholder="@haikalfadhili" />
+                </label>
+
+                <label class="field-group">
+                  <span>Teks Penutup (Slide Akhir)</span>
+                  <input type="text" id="ctaInput" maxlength="36" placeholder="Simpan & Bagikan" />
+                </label>
+              </div>
+
+              <label class="field-group">
+                <span id="captionFieldLabel">Catatan Foto #1 (Opsional)</span>
+                <input type="text" id="photoCaptionInput" maxlength="60" placeholder="Keterangan singkat pada foto ini..." />
+              </label>
+            </div>
+
+            <div class="toggle-list">
+              <label class="switch-row">
+                <span>Tampilkan Nomor Slide (01/04)</span>
+                <input type="checkbox" id="showSlideNumCheck" checked />
+              </label>
+              <label class="switch-row">
+                <span>Tampilkan Petunjuk Geser (&rarr;)</span>
+                <input type="checkbox" id="showSwipeHintCheck" checked />
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 3: GAYA KANVAS, WARNA LATAR SLIDE & BINGKAI -->
+          <div class="inspector-pane" id="paneGaya" role="tabpanel" hidden>
+            <div class="control-block">
+              <span class="field-label">Palet Kanvas Carousel</span>
+              <div class="canvas-theme-grid" id="canvasThemeGrid">
+                <!-- Dirender dinamis oleh script.js -->
+              </div>
+
+              <div class="custom-color-row">
+                <label class="color-pick-pill">
+                  <input type="color" id="customBgColor" value="#0d222d" />
+                  <span class="color-dot" id="customBgDot"></span>
+                  <span>Latar Kustom</span>
+                </label>
+                <label class="color-pick-pill">
+                  <input type="color" id="customAccentColor" value="#8fdfee" />
+                  <span class="color-dot" id="customAccentDot"></span>
+                  <span>Aksen</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <span class="field-label">Gaya Tipografi Kanvas</span>
+              <div
+                class="segmen font-seg"
+                id="fontStyleSeg"
+                style="--jumlah: 3; --indeks: 0"
+                role="radiogroup"
+                aria-label="Gaya huruf kanvas"
+              >
+                <span class="segmen-indikator" aria-hidden="true"></span>
+                <button type="button" class="seg-btn active" data-font="modern">Modern</button>
+                <button type="button" class="seg-btn" data-font="editorial">Editorial</button>
+                <button type="button" class="seg-btn" data-font="mono">Teknis</button>
+              </div>
+
+              <div class="slider-head">
+                <label for="radiusRange">Kelengkungan Sudut Foto</label>
+                <output id="radiusVal" for="radiusRange">26 px</output>
+              </div>
+              <input type="range" id="radiusRange" min="0" max="64" step="2" value="26" />
+
+              <div class="slider-head">
+                <label for="gapRange">Margin &amp; Jarak Bingkai</label>
+                <output id="gapVal" for="gapRange">54 px</output>
+              </div>
+              <input type="range" id="gapRange" min="24" max="92" step="2" value="54" />
+            </div>
+
+            <div class="toggle-list">
+              <label class="switch-row">
+                <span>Efek Kartu Kaca &amp; Bayangan Lembut</span>
+                <input type="checkbox" id="photoShadowCheck" checked />
+              </label>
+              <label class="switch-row">
+                <span>Tekstur Butiran Film Halus</span>
+                <input type="checkbox" id="canvasGrainCheck" checked />
+              </label>
+            </div>
+          </div>
+
+          <!-- PANEL EKSPOR / UNDUH PNG RESOLUSI INSTAGRAM ASLI -->
+          <div class="export-box">
+            <div class="export-meta">
+              <span id="exportResInfo">Standar Instagram Potret (4:5): <strong>1080 &times; 1350 piksel</strong> / slide (PNG)</span>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn primary full-btn" id="downloadAllSlidesBtn">
+                <svg class="ikon" aria-hidden="true"><use href="#i-download" /></svg>
+                <span id="downloadAllLabel">Unduh Semua Slide (PNG)</span>
+              </button>
+              <div class="export-sub-actions">
+                <button type="button" class="btn btn-compact" id="downloadCurrentSlideBtn">
+                  <span>Unduh Slide Aktif</span>
+                </button>
+                <button type="button" class="btn btn-compact" id="downloadStripBtn" title="Unduh seluruh slide tersambung utuh dalam satu gambar panorama panjang">
+                  <span>Unduh Panorama Utuh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER SELARAS PORTOFOLIO ================= -->
+    <footer class="foot">
+      <div class="foot-left">
+        <span>&copy; <span id="yearNow"></span> <strong>Haikal Fadhili</strong>. Dirancang dalam ekosistem Liquid Glass.</span>
+      </div>
+      <div class="foot-right">
+        <button type="button" class="gerak-btn" id="toggleMotionBtn">Jeda animasi latar</button>
+        <a href="../portofolio/index.html#karya" class="top-jump">
+          <span>Lihat Karya Lainnya &nearr;</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Kapsul Melayang -->
+  <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

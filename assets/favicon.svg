@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="kcBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2ea6bc"/>
+      <stop offset="52%" stop-color="#146378"/>
+      <stop offset="100%" stop-color="#0d394c"/>
+    </linearGradient>
+    <linearGradient id="kcRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#8fdfee" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="kcCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#bfeff8" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#kcBg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" fill="none" stroke="url(#kcRim)" stroke-width="1.2"/>
+  <circle cx="48" cy="14" r="11" fill="#8fdfee" opacity="0.22"/>
+  <!-- 3 Slide Carousel Bertumpuk Optik -->
+  <rect x="10" y="18" width="13" height="28" rx="4.5" fill="#8fdfee" opacity="0.28"/>
+  <rect x="41" y="18" width="13" height="28" rx="4.5" fill="#8fdfee" opacity="0.28"/>
+  <rect x="19" y="13" width="26" height="38" rx="6.5" fill="url(#kcCard)"/>
+  <circle cx="28" cy="24" r="3.2" fill="#146378"/>
+  <path d="M22.5 41.5 29 34l4.8 4.8 3.6-3.8 4.1 6.5Z" fill="#146378" opacity="0.86"/>
+</svg>
