@@ -201,10 +201,10 @@
   --kaca-terang: 1.06;
 }
 :root[data-kaca="clear"][data-refraksi="ya"] {
-  --kaca-alfa: 0.22;
-  --kaca-alfa-melayang: 0.48;
-  --kaca-blur: 3.5px;
-  --kaca-blur-melayang: 9px;
+  --kaca-alfa: 0.28;
+  --kaca-alfa-melayang: 0.52;
+  --kaca-blur: 10px;
+  --kaca-blur-melayang: 16px;
 }
 :root[data-kaca="blur"] {
   --kaca-rgb: 255, 248, 240;
@@ -321,10 +321,10 @@ code, kbd, output {
 
 /* ==========================================================================
    ATMOSFER HIDUP & PARALLAX REFRAKSI (BEBAS GLITCH / STABIL DI GPU COMPOSITOR)
-   - contain: strict & transform: translateZ(0) mengunci layer latar agar tidak
-     memicu repaint saat kanvas 1080p dirender atau di-drag.
-   - Animasi memakai translasi murni (tanpa scale pada tekstur raksasa 60vmax)
-     sehingga bebas rasterization tearing / kedipan pada backdrop-filter kaca.
+   - Tanpa contain: strict / transform: translateZ(0) pada .atmosfer agar
+     readback backdrop-filter di Chromium tidak mengalami tile glitch / flicker.
+   - Radial gradient selesai di 72% (0% alfa sebelum tepi kotak) & animasi murni
+     translate3d tanpa scale/rotate agar bebas rasterization tearing & shimmer.
    ========================================================================== */
 .atmosfer {
   position: fixed;
@@ -332,9 +332,6 @@ code, kbd, output {
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  contain: strict;
-  transform: translateZ(0);
-  backface-visibility: hidden;
   background:
     radial-gradient(62% 52% at 10% 8%, var(--mesh-a), transparent 72%),
     radial-gradient(56% 46% at 92% 16%, var(--mesh-b), transparent 72%),
@@ -345,32 +342,30 @@ code, kbd, output {
 .parallax-layer {
   position: absolute;
   inset: 0;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
+  will-change: transform;
 }
 
 .blob, .bentuk {
   position: absolute;
   display: block;
   border-radius: var(--radius-round);
-  backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
+  will-change: transform;
   animation: var(--jalur, apung-a) calc(var(--lama, 34s) * var(--kecepatan-latar)) ease-in-out infinite alternate;
 }
 
 .blob {
-  width: var(--ukuran, 46vmax);
+  width: var(--ukuran, 44vmax);
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, var(--warna), transparent 98%);
+  background: radial-gradient(closest-side, var(--warna) 0%, transparent 72%);
   opacity: 0.88;
 }
 
-.b1 { --warna: var(--blob-1); --ukuran: 52vmax; --lama: 30s; top: -20vmax; left: -16vmax; }
-.b2 { --warna: var(--blob-2); --ukuran: 48vmax; --lama: 36s; --jalur: apung-b; top: -8vmax; right: -18vmax; }
-.b3 { --warna: var(--blob-3); --ukuran: 54vmax; --lama: 42s; --jalur: apung-c; bottom: -26vmax; left: 4vmax; }
-.b4 { --warna: var(--blob-4); --ukuran: 40vmax; --lama: 34s; top: 32%; left: 40%; animation-direction: alternate-reverse; }
-.b5 { --warna: var(--blob-5); --ukuran: 36vmax; --lama: 46s; --jalur: apung-b; bottom: -8vmax; right: -6vmax; }
-.b6 { --warna: var(--blob-6); --ukuran: 34vmax; --lama: 32s; --jalur: apung-c; top: 30%; left: -12vmax; animation-direction: alternate-reverse; }
+.b1 { --warna: var(--blob-1); --ukuran: 48vmax; --lama: 30s; top: -18vmax; left: -14vmax; }
+.b2 { --warna: var(--blob-2); --ukuran: 46vmax; --lama: 36s; --jalur: apung-b; top: -8vmax; right: -16vmax; }
+.b3 { --warna: var(--blob-3); --ukuran: 50vmax; --lama: 42s; --jalur: apung-c; bottom: -22vmax; left: 4vmax; }
+.b4 { --warna: var(--blob-4); --ukuran: 38vmax; --lama: 34s; top: 32%; left: 40%; animation-direction: alternate-reverse; }
+.b5 { --warna: var(--blob-5); --ukuran: 34vmax; --lama: 46s; --jalur: apung-b; bottom: -8vmax; right: -6vmax; }
+.b6 { --warna: var(--blob-6); --ukuran: 32vmax; --lama: 32s; --jalur: apung-c; top: 30%; left: -10vmax; animation-direction: alternate-reverse; }
 
 .s1 { --lama: 44s; --jalur: apung-d; width: 240px; aspect-ratio: 1; top: 12%; right: 8%; border: 15px solid var(--bentuk-3); }
 .s2 { --lama: 38s; --jalur: apung-e; width: 176px; aspect-ratio: 1; top: 48%; left: 4%; background: linear-gradient(145deg, var(--bentuk-1), var(--bentuk-2)); opacity: 0.84; }
@@ -404,16 +399,16 @@ code, kbd, output {
   100% { transform: translate3d(8vw, 2vh, 0); }
 }
 @keyframes apung-d {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(-4vw, 5vh, 0) rotate(32deg); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-4vw, 5vh, 0); }
 }
 @keyframes apung-e {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(5vw, -4vh, 0); }
 }
 @keyframes apung-f {
-  from { transform: translate3d(0, 0, 0) rotate(-14deg); }
-  to { transform: translate3d(-5vw, -3vh, 0) rotate(-3deg); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-5vw, -3vh, 0); }
 }
 
 /* ==========================================================================
@@ -422,8 +417,6 @@ code, kbd, output {
 .glass {
   position: relative;
   isolation: isolate;
-  transform: translateZ(0);
-  backface-visibility: hidden;
   border: 0;
   border-radius: var(--radius-panel);
   background-color: rgba(var(--kaca-rgb), var(--kaca-alfa));
@@ -499,13 +492,8 @@ code, kbd, output {
   }
 }
 
-@supports (backdrop-filter: url(#refraksi)) {
-  /* Refraksi SVG feDisplacementMap dipasang khusus pada kapsul melayang (navbar, popover, toast)
-     agar panel editor berukuran >1000px tidak mengalami tile tearing/glitch di Chromium saat blob bergerak */
-  [data-kaca="clear"][data-refraksi="ya"] :is(.top, .studio-popover, .toast) {
-    backdrop-filter: url(#refraksi) blur(calc(var(--kaca-blur) * var(--skala-blur))) saturate(var(--kaca-saturasi)) brightness(var(--kaca-terang));
-  }
-}
+/* Refraksi SVG feDisplacementMap pada backdrop-filter dinonaktifkan di studio kanvas
+   karena Chromium memicu kedipan/tile glitch pada animasi latar di balik panel sticky/kaca */
 
 /* ==========================================================================
    TOMBOL TAKTIL, SQUISH PRESS, & SEGMENTED CONTROL KAPSUL MELUNCUR
@@ -1334,7 +1322,6 @@ code, kbd, output {
   display: flex;
   height: 100%;
   transition: transform 440ms var(--ease-keluar);
-  will-change: transform;
 }
 
 .carousel-viewport-wrap.is-strip .carousel-track {
@@ -1933,8 +1920,17 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .blob,
+  .bentuk,
+  .status-pulse {
+    animation: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

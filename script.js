@@ -552,15 +552,27 @@
   const mediaReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const parallaxLayers = document.querySelectorAll(".parallax-layer");
 
+  let rafScroll = 0;
+  const applyParallax = () => {
+    rafScroll = 0;
+    if (mediaReduceMotion.matches || prefs.gerak === "jeda") {
+      parallaxLayers.forEach((layer) => {
+        layer.style.transform = "";
+      });
+      return;
+    }
+    const sy = window.scrollY;
+    parallaxLayers.forEach((layer) => {
+      const depth = parseFloat(layer.dataset.depth || "0");
+      layer.style.transform = `translate3d(0, ${(sy * depth).toFixed(1)}px, 0)`;
+    });
+  };
+
   window.addEventListener(
     "scroll",
     () => {
-      if (mediaReduceMotion.matches || prefs.gerak === "jeda") return;
-      const sy = window.scrollY;
-      parallaxLayers.forEach((layer) => {
-        const depth = parseFloat(layer.dataset.depth || "0");
-        layer.style.transform = `translate3d(0, ${(sy * depth).toFixed(1)}px, 0)`;
-      });
+      if (rafScroll) return;
+      rafScroll = requestAnimationFrame(applyParallax);
     },
     { passive: true }
   );
@@ -573,6 +585,7 @@
     document.addEventListener(
       "pointermove",
       (e) => {
+        if (e.buttons !== 0) return;
         const panel = e.target.closest?.(".glass");
         if (!panel) return;
         activeGlass = panel;
